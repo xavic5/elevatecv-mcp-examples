@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "elevatecv-ai": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://elevatecv-ai.com/api/mcp",
+        "--header",
+        "Authorization: Bearer ${ELEVATECV_API_KEY}"
+      ],
+      "env": {
+        "ELEVATECV_API_KEY": "ecv_live_YOUR_API_KEY"
+      }
+    }
+  }
+}

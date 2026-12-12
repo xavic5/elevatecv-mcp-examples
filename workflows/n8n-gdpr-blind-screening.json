@@ -1,0 +1,214 @@
+{
+  "name": "ElevateCV AI — GDPR Blind CV Screening & Constructive Feedback",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "elevatecv-screen-candidate",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "ATS Application Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://elevatecv-ai.com/api/v1/extract-requirements",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.ELEVATECV_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jobTitle: $json.body.jobTitle, jobDescription: $json.body.jobDescription, language: $json.body.language || 'en' }) }}",
+        "options": {}
+      },
+      "id": "extract-reqs",
+      "name": "ElevateCV — Extract Must-Have Criteria",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://elevatecv-ai.com/api/v1/screen",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.ELEVATECV_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ job: { title: $('ATS Application Webhook').item.json.body.jobTitle, description: $('ATS Application Webhook').item.json.body.jobDescription, mustHaveSkills: $json.mustHaveSkills || [], niceToHaveSkills: $json.niceToHaveSkills || [] }, cvText: $('ATS Application Webhook').item.json.body.cvText, aliasCode: $('ATS Application Webhook').item.json.body.aliasCode || 'CAND-01', blindMode: true, language: $('ATS Application Webhook').item.json.body.language || 'en' }) }}",
+        "options": {}
+      },
+      "id": "screen-cv",
+      "name": "ElevateCV — Blind Mode CV Screening",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.evaluation.mustHaveStatus }}",
+              "operation": "notEqual",
+              "value2": "fail"
+            }
+          ]
+        }
+      },
+      "id": "branch-decision",
+      "name": "Must-Have Passed or Partial?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1010, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "shortlist-status",
+              "name": "nextAction",
+              "value": "HUMAN_HIRING_MANAGER_REVIEW",
+              "type": "string"
+            },
+            {
+              "id": "shortlist-alias",
+              "name": "candidateAlias",
+              "value": "={{ $json.evaluation.aliasCode }}",
+              "type": "string"
+            },
+            {
+              "id": "shortlist-score",
+              "name": "overallScore",
+              "value": "={{ $json.evaluation.overallScore }}",
+              "type": "number"
+            },
+            {
+              "id": "shortlist-summary",
+              "name": "executiveSummary",
+              "value": "={{ $json.evaluation.executiveSummary }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "prepare-shortlist",
+      "name": "Prepare Anonymized Shortlist Item",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1280, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://elevatecv-ai.com/api/v1/feedback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.ELEVATECV_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jobTitle: $('ATS Application Webhook').item.json.body.jobTitle, companyName: $('ATS Application Webhook').item.json.body.companyName || 'Our Recruiting Team', candidateName: $('ATS Application Webhook').item.json.body.candidateName || '', strengths: ($json.evaluation.strengths || []).slice(0, 3), missingSkills: ($json.evaluation.missingHardSkills || []).slice(0, 3), language: $('ATS Application Webhook').item.json.body.language || 'en' }) }}",
+        "options": {}
+      },
+      "id": "draft-feedback",
+      "name": "ElevateCV — Draft Human Rejection Email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1280, 420]
+    }
+  ],
+  "connections": {
+    "ATS Application Webhook": {
+      "main": [
+        [
+          {
+            "node": "ElevateCV — Extract Must-Have Criteria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ElevateCV — Extract Must-Have Criteria": {
+      "main": [
+        [
+          {
+            "node": "ElevateCV — Blind Mode CV Screening",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ElevateCV — Blind Mode CV Screening": {
+      "main": [
+        [
+          {
+            "node": "Must-Have Passed or Partial?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Must-Have Passed or Partial?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Anonymized Shortlist Item",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ElevateCV — Draft Human Rejection Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "elevatecv-ai": {
+      "url": "https://elevatecv-ai.com/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ecv_live_YOUR_API_KEY"
+      }
+    }
+  }
+}
