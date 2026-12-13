@@ -37,15 +37,18 @@ Ready-to-use configurations, workflows, and scripts to connect **[ElevateCV AI](
 
 ---
 
-## Available MCP Tools (5)
+## Available MCP Tools (6)
 
 | Tool Name | REST API Equivalent | What It Does |
 |---|---|---|
-| `extract_job_requirements` | `POST /api/v1/extract-requirements` | Extracts structured Must-Have & Nice-to-Have skills and department from any job posting. |
-| `screen_candidate_cv` | `POST /api/v1/screen` | Scores a CV `0–100%` against a job with verbatim citations, red flags, interview questions, and optional `blindMode: true`. |
-| `generate_candidate_feedback` | `POST /api/v1/feedback` | Drafts respectful, human constructive rejection emails highlighting verified strengths (never mentions AI or scores). |
+| `extract_job_requirements` | `POST /api/v1/extract-requirements` | Extracts structured `companyName`, `department`, Must-Have & Nice-to-Have skills from any job posting. |
+| `upsert_vacancy` | `POST /api/v1/vacancies` | Creates a new saved HR vacancy or updates an existing one (Must-Have criteria, commercial brand, Blind Mode default, GDPR retention). |
+| `screen_candidate_cv` | `POST /api/v1/screen` | Scores a CV `0–100%` against a job with verbatim citations, red flags, interview questions, optional `blindMode: true`, and optional `saveToVacancyId` persistence. |
+| `generate_candidate_feedback` | `POST /api/v1/feedback` | Drafts respectful, human constructive rejection emails highlighting verified strengths (never mentions AI or scores, never auto-sends). |
 | `audit_resume_ats` | `POST /api/v1/ats-audit` | Runs a `0–100%` ATS compatibility audit with matched/missing skills and 0% fabrication. |
 | `list_vacancies` | `GET /api/v1/vacancies` | Lists saved vacancies and optional ranked candidate shortlists honoring Blind Mode. |
+
+**Recommended end-to-end HR pipeline:** `extract_job_requirements` → `upsert_vacancy` → `screen_candidate_cv(saveToVacancyId)` → `list_vacancies` → `generate_candidate_feedback`.
 
 ---
 

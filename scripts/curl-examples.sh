@@ -38,7 +38,25 @@ curl -sS -X POST "${BASE_URL}/api/v1/extract-requirements" \
 echo ""
 
 echo ""
-echo "=== 4. REST API v1 — Screen Candidate CV (Anti-Bias Blind Mode) ==="
+echo "=== 4. REST API v1 — Create or Update Vacancy (upsert_vacancy) ==="
+curl -sS -X POST "${BASE_URL}/api/v1/vacancies" \
+  -H "Authorization: Bearer ${API_KEY}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Senior Backend Engineer",
+    "description": "We are hiring a Senior Backend Engineer with 5+ years in TypeScript, Node.js, PostgreSQL, and AWS. Experience with Kubernetes and EU GDPR compliance is a strong plus.",
+    "companyName": "Acme Europe",
+    "department": "Engineering",
+    "location": "Barcelona / Remote",
+    "mustHaveSkills": ["TypeScript", "Node.js", "PostgreSQL", "AWS"],
+    "niceToHaveSkills": ["Kubernetes", "GDPR"],
+    "blindModeDefault": true,
+    "retentionDays": 60
+  }'
+echo ""
+
+echo ""
+echo "=== 5. REST API v1 — Screen Candidate CV (Anti-Bias Blind Mode) ==="
 curl -sS -X POST "${BASE_URL}/api/v1/screen" \
   -H "Authorization: Bearer ${API_KEY}" \
   -H "Content-Type: application/json" \
@@ -57,7 +75,7 @@ curl -sS -X POST "${BASE_URL}/api/v1/screen" \
 echo ""
 
 echo ""
-echo "=== 5. REST API v1 — List Saved Vacancies ==="
+echo "=== 6. REST API v1 — List Saved Vacancies ==="
 curl -sS -X GET "${BASE_URL}/api/v1/vacancies?includeCandidates=false&blindMode=true" \
   -H "Authorization: Bearer ${API_KEY}"
 echo ""
